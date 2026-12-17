@@ -21,8 +21,11 @@ const COIN_PRODUCT_ID := "coins_500"
 const COIN_PRODUCT_AMOUNT := 500
 const ANDROID_PLUGIN := "TrafficMashMonetization"
 const INTERSTITIAL_INTERVAL := 3
-const INTERSTITIAL_COOLDOWN_SEC := 90.0
+const INTERSTITIAL_COOLDOWN_SEC := 120.0
+const MIN_SESSION_SECONDS_BEFORE_INTERSTITIAL := 60.0
+const INTERSTITIAL_COOLDOWN_AFTER_REWARDED_SEC := 90.0
 const REWARD_COINS := 50
+const STREAK_SUPPORT_PATH := "user://traffic_streak_support.cfg"
 const PLAY_STORE_URL := "https://play.google.com/store/apps/details?id=org.trafficmash.puzzle"
 
 const SHOP_PACKS := {
@@ -61,10 +64,20 @@ var reward_pending := false
 var reward_granted_this_ad := false
 var pending_pack_id := ""
 var last_interstitial_time := -100.0
+var last_rewarded_time := -100.0
+var session_start_time := 0.0
 var interstitials_this_hour := 0
 var hour_start_time := 0.0
+var app_rated := false
+var coffee_purchased := false
+var open_streak_days := 0
+var last_open_date := ""
+var ad_free_until_unix := 0
+var pending_streak_ad_free_notice := false
 
 func _ready() -> void:
+	session_start_time = Time.get_unix_time_from_system()
+	_load_streak_and_support()
 	_load_admob_secrets()
 	if Engine.has_singleton("TrafficMashAppPlugin"):
 		plugin = Engine.get_singleton("TrafficMashAppPlugin")
@@ -92,6 +105,62 @@ func _startup_services() -> void:
 		plugin.call("restore_purchases")
 	if ads_allowed:
 		_setup_admob()
+
+func _load_streak_and_support() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(STREAK_SUPPORT_PATH) == OK:
+		app_rated = bool(cfg.get_value("support", "app_rated", false))
+		coffee_purchased = bool(cfg.get_value("support", "coffee_purchased", false))
+		open_streak_days = int(cfg.get_value("streak", "open_streak_days", 0))
+		last_open_date = str(cfg.get_value("streak", "last_open_date", ""))
+		ad_free_until_unix = int(cfg.get_value("streak", "ad_free_until_unix", 0))
+		pending_streak_ad_free_notice = bool(cfg.get_value("streak", "pending_streak_ad_free_notice", false))
+	record_app_open_streak()
+
+func _save_streak_and_support() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("support", "app_rated", app_rated)
+	cfg.set_value("support", "coffee_purchased", coffee_purchased)
+	cfg.set_value("streak", "open_streak_days", open_streak_days)
+	cfg.set_value("streak", "last_open_date", last_open_date)
+	cfg.set_value("streak", "ad_free_until_unix", ad_free_until_unix)
+	cfg.set_value("streak", "pending_streak_ad_free_notice", pending_streak_ad_free_notice)
+	cfg.save(STREAK_SUPPORT_PATH)
+
+func is_ad_free() -> bool:
+	return ads_removed or ad_free_until_unix > int(Time.get_unix_time_from_system())
+
+func mark_app_rated() -> void:
+	if app_rated:
+		return
+	app_rated = true
+	_save_streak_and_support()
+
+func mark_coffee_purchased() -> void:
+	if coffee_purchased:
+		return
+	coffee_purchased = true
+	_save_streak_and_support()
+
+func record_app_open_streak() -> bool:
+	var today := Time.get_date_string_from_system()
+	if last_open_date == today:
+		return false
+	var streak := 1
+	if not last_open_date.is_empty():
+		var t_unix := Time.get_unix_time_from_datetime_string(today + "T00:00:00")
+		var l_unix := Time.get_unix_time_from_datetime_string(last_open_date + "T00:00:00")
+		if absf((t_unix - l_unix) / 86400.0 - 1.0) < 0.1:
+			streak = open_streak_days + 1
+	last_open_date = today
+	open_streak_days = streak
+	if open_streak_days >= 4:
+		var now_unix := int(Time.get_unix_time_from_system())
+		ad_free_until_unix = maxi(ad_free_until_unix, now_unix) + 86400
+		open_streak_days = 0
+		pending_streak_ad_free_notice = true
+	_save_streak_and_support()
+	return true
 
 func _load_admob_secrets() -> void:
 	if not FileAccess.file_exists(SECRETS_PATH):
