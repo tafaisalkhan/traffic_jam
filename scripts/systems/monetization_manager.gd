@@ -69,7 +69,7 @@ var session_start_time := 0.0
 var interstitials_this_hour := 0
 var hour_start_time := 0.0
 var app_rated := false
-var coffee_purchased := false
+var coffee_bought := false
 var open_streak_days := 0
 var last_open_date := ""
 var ad_free_until_unix := 0
@@ -110,7 +110,7 @@ func _load_streak_and_support() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(STREAK_SUPPORT_PATH) == OK:
 		app_rated = bool(cfg.get_value("support", "app_rated", false))
-		coffee_purchased = bool(cfg.get_value("support", "coffee_purchased", false))
+		coffee_bought = bool(cfg.get_value("support", "coffee_purchased", false))
 		open_streak_days = int(cfg.get_value("streak", "open_streak_days", 0))
 		last_open_date = str(cfg.get_value("streak", "last_open_date", ""))
 		ad_free_until_unix = int(cfg.get_value("streak", "ad_free_until_unix", 0))
@@ -120,7 +120,7 @@ func _load_streak_and_support() -> void:
 func _save_streak_and_support() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("support", "app_rated", app_rated)
-	cfg.set_value("support", "coffee_purchased", coffee_purchased)
+	cfg.set_value("support", "coffee_purchased", coffee_bought)
 	cfg.set_value("streak", "open_streak_days", open_streak_days)
 	cfg.set_value("streak", "last_open_date", last_open_date)
 	cfg.set_value("streak", "ad_free_until_unix", ad_free_until_unix)
@@ -137,9 +137,9 @@ func mark_app_rated() -> void:
 	_save_streak_and_support()
 
 func mark_coffee_purchased() -> void:
-	if coffee_purchased:
+	if coffee_bought:
 		return
-	coffee_purchased = true
+	coffee_bought = true
 	_save_streak_and_support()
 
 func record_app_open_streak() -> bool:
