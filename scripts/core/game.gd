@@ -1074,15 +1074,15 @@ func _create_interface() -> void:
 	var top := Panel.new(); top.position = Vector2(42, 34); top.size = Vector2(636, 148)
 	var top_style := _panel_style(DesignTokens.PANEL, 24); top.add_theme_stylebox_override("panel", top_style); layer.add_child(top)
 	var title := Label.new(); title.text = "CITY RESCUE PUZZLE"; title.position = Vector2(68, 49); title.size = Vector2(330, 38); title.add_theme_font_size_override("font_size", 24); title.add_theme_color_override("font_color", Color.WHITE); layer.add_child(title)
-	moves_label = Label.new(); moves_label.position = Vector2(68, 91); moves_label.size = Vector2(420, 34); moves_label.add_theme_font_size_override("font_size", 20); moves_label.add_theme_color_override("font_color", DesignTokens.GOLD); layer.add_child(moves_label)
-	status_label = Label.new(); status_label.position = Vector2(68, 128); status_label.size = Vector2(510, 30); status_label.add_theme_font_size_override("font_size", 16); status_label.add_theme_color_override("font_color", Color("d9efff")); layer.add_child(status_label)
+	moves_label = Label.new(); moves_label.position = Vector2(68, 91); moves_label.size = Vector2(420, 34); moves_label.add_theme_font_size_override("font_size", 25); moves_label.add_theme_color_override("font_color", DesignTokens.GOLD); layer.add_child(moves_label)
+	status_label = Label.new(); status_label.position = Vector2(68, 128); status_label.size = Vector2(510, 30); status_label.add_theme_font_size_override("font_size", 26); status_label.add_theme_color_override("font_color", Color("d9efff")); layer.add_child(status_label)
 	var restart := _action_button("Restart", Vector2(505, 65)); restart.pressed.connect(_restart); layer.add_child(restart)
 	var undo := _action_button("Undo", Vector2(505, 121)); undo.pressed.connect(_undo); layer.add_child(undo)
 	var footer := Panel.new(); footer.position = Vector2(36, 1140); footer.size = Vector2(648, 92); footer.add_theme_stylebox_override("panel", _panel_style(Color("10223ad9"), 28)); layer.add_child(footer)
-	var guide := Label.new(); guide.text = "TAP A CAR  •  OR SWIPE WITH ITS ARROW"; guide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; guide.position = Vector2(55, 1171); guide.size = Vector2(610, 30); guide.add_theme_font_size_override("font_size", 17); guide.add_theme_color_override("font_color", Color.WHITE); layer.add_child(guide)
+	var guide := Label.new(); guide.text = "TAP A CAR  •  OR SWIPE WITH ITS ARROW"; guide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; guide.position = Vector2(55, 1171); guide.size = Vector2(610, 30); guide.add_theme_font_size_override("font_size", 22); guide.add_theme_color_override("font_color", Color.WHITE); layer.add_child(guide)
 
 func _action_button(text: String, position: Vector2) -> Button:
-	var button := Button.new(); button.text = text; button.position = position; button.size = Vector2(145, 45); button.add_theme_font_size_override("font_size", 16)
+	var button := Button.new(); button.text = text; button.position = position; button.size = Vector2(145, 45); button.add_theme_font_size_override("font_size", 26)
 	var normal := StyleBoxFlat.new(); normal.bg_color = DesignTokens.PRIMARY; normal.corner_radius_top_left = 14; normal.corner_radius_top_right = 14; normal.corner_radius_bottom_left = 14; normal.corner_radius_bottom_right = 14
 	button.add_theme_stylebox_override("normal", normal)
 	return button

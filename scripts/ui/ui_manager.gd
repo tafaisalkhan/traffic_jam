@@ -516,14 +516,14 @@ func show_time_options(coins_available: int, cost: int, expired: bool) -> void:
 	var bottom_y := 354 if show_ad_btn else 270
 	if expired:
 		var retry_btn := _tex_button("RETRY (%d COINS)" % cost, Vector2(57, bottom_y), Vector2(215, 68), BtnGoldTex)
-		retry_btn.add_theme_font_size_override("font_size", 20)
+		retry_btn.add_theme_font_size_override("font_size", 25)
 		retry_btn.disabled = coins_available < cost
 		_wire_button_juice(retry_btn)
 		retry_btn.pressed.connect(func(): close_time_overlay(); restart_requested.emit())
 		panel.add_child(retry_btn)
 
 		var menu_btn := _tex_button("MAIN MENU", Vector2(292, bottom_y), Vector2(215, 68), BtnMenuTex)
-		menu_btn.add_theme_font_size_override("font_size", 20)
+		menu_btn.add_theme_font_size_override("font_size", 25)
 		_wire_button_juice(menu_btn)
 		menu_btn.pressed.connect(func(): close_time_overlay(); main_menu_requested.emit())
 		panel.add_child(menu_btn)
@@ -643,14 +643,14 @@ func show_lives_fail(coins_available: int, cost: int, ad_ready: bool) -> void:
 
 	var retry_y := 402 if show_ad_btn else 322
 	var retry_btn := _tex_button("RETRY (%d COINS)" % cost, Vector2(60, retry_y), Vector2(212, 66), BtnGoldTex)
-	retry_btn.add_theme_font_size_override("font_size", 20)
+	retry_btn.add_theme_font_size_override("font_size", 25)
 	retry_btn.disabled = coins_available < cost
 	_wire_button_juice(retry_btn)
 	retry_btn.pressed.connect(func(): close_time_overlay(); restart_requested.emit())
 	panel.add_child(retry_btn)
 
 	var menu_btn := _tex_button("MAIN MENU", Vector2(292, retry_y), Vector2(212, 66), BtnMenuTex)
-	menu_btn.add_theme_font_size_override("font_size", 20)
+	menu_btn.add_theme_font_size_override("font_size", 25)
 	_wire_button_juice(menu_btn)
 	menu_btn.pressed.connect(func(): close_time_overlay(); main_menu_requested.emit())
 	panel.add_child(menu_btn)
@@ -850,7 +850,7 @@ func show_privacy_popup() -> void:
 	var heading := _label("PRIVACY POLICY", 38, OFF_WHITE); heading.position = Vector2(85, 186); heading.size = Vector2(550, 54); heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; privacy_overlay.add_child(heading)
 	var subtitle := _label("Please read before you play", 22, Tokens.GOLD); subtitle.add_theme_color_override("font_color", Tokens.GOLD); subtitle.position = Vector2(90, 246); subtitle.size = Vector2(540, 36); subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; privacy_overlay.add_child(subtitle)
 	var scroll := ScrollContainer.new(); scroll.position = Vector2(90, 304); scroll.size = Vector2(540, 616); privacy_overlay.add_child(scroll)
-	var policy := Label.new(); policy.text = PrivacyPolicy.TEXT; policy.custom_minimum_size.x = 520; policy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; policy.add_theme_font_size_override("font_size", 20); policy.add_theme_color_override("font_color", Color("e6f4ff")); scroll.add_child(policy)
+	var policy := Label.new(); policy.text = PrivacyPolicy.TEXT; policy.custom_minimum_size.x = 520; policy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; policy.add_theme_font_size_override("font_size", 25); policy.add_theme_color_override("font_color", Color("e6f4ff")); scroll.add_child(policy)
 	var continue_button := _tex_button("CONTINUE", Vector2(115, 954), Vector2(490, 72), BtnPlayTex)
 	continue_button.add_theme_font_size_override("font_size", 26)
 	_wire_button_juice(continue_button)
@@ -1383,7 +1383,7 @@ func show_shop() -> void:
 
 	# Top bar: Back on left, ONLY Coin count pill on right
 	var back_btn := _tex_button("BACK", Vector2(24, 24), Vector2(126, 62), BtnMenuTex)
-	back_btn.add_theme_font_size_override("font_size", 20)
+	back_btn.add_theme_font_size_override("font_size", 25)
 	back_btn.pressed.connect(show_main_menu); root.add_child(back_btn)
 
 	var coin_pill := _tex_panel(Vector2(476, 26), Vector2(220, 60), PanelHudTex)
@@ -1494,7 +1494,7 @@ func show_upgrades_dialog() -> void:
 	sub_lbl.text = "Spend Coins to Refill Charges"
 	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub_lbl.add_theme_font_override("font", GameFont)
-	sub_lbl.add_theme_font_size_override("font_size", 14)
+	sub_lbl.add_theme_font_size_override("font_size", 22)
 	sub_lbl.add_theme_color_override("font_color", Color("4a3b10"))
 	h_vbox.add_child(sub_lbl)
 
@@ -1620,7 +1620,7 @@ func _render_upgrades_list() -> void:
 		var t := Label.new()
 		t.text = "%s (x%d)" % [item["title"], item["count"]]
 		t.add_theme_font_override("font", GameFont)
-		t.add_theme_font_size_override("font_size", 18)
+		t.add_theme_font_size_override("font_size", 23)
 		t.add_theme_color_override("font_color", Tokens.GOLD)
 		t.add_theme_color_override("font_outline_color", Color("0a1824"))
 		t.add_theme_constant_override("outline_size", 5)
@@ -1630,7 +1630,7 @@ func _render_upgrades_list() -> void:
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		d.text = item["desc"]
 		d.add_theme_font_override("font", GameFont)
-		d.add_theme_font_size_override("font_size", 14)
+		d.add_theme_font_size_override("font_size", 22)
 		d.add_theme_color_override("font_color", OFF_WHITE)
 		d.add_theme_color_override("font_outline_color", Color("081520"))
 		d.add_theme_constant_override("outline_size", 3)
@@ -1680,7 +1680,7 @@ func _render_upgrades_list() -> void:
 	var b_title := Label.new()
 	b_title.text = "RESCUE PACK (BEST VALUE)"
 	b_title.add_theme_font_override("font", GameFont)
-	b_title.add_theme_font_size_override("font_size", 18)
+	b_title.add_theme_font_size_override("font_size", 23)
 	b_title.add_theme_color_override("font_color", Tokens.GOLD)
 	b_title.add_theme_color_override("font_outline_color", Color("0a1824"))
 	b_title.add_theme_constant_override("outline_size", 5)
@@ -1690,7 +1690,7 @@ func _render_upgrades_list() -> void:
 	b_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b_sub.text = "+2 Siren, +2 Crane, +2 Freeze, +3 Hints"
 	b_sub.add_theme_font_override("font", GameFont)
-	b_sub.add_theme_font_size_override("font_size", 14)
+	b_sub.add_theme_font_size_override("font_size", 22)
 	b_sub.add_theme_color_override("font_color", OFF_WHITE)
 	b_sub.add_theme_color_override("font_outline_color", Color("081520"))
 	b_sub.add_theme_constant_override("outline_size", 3)
@@ -1809,7 +1809,7 @@ func _dock_card(title_txt: String, icon_tex: Texture2D, bg_col: Color, on_press:
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.add_theme_font_override("font", GameFont)
-	lbl.add_theme_font_size_override("font_size", 15)
+	lbl.add_theme_font_size_override("font_size", 22)
 	lbl.add_theme_color_override("font_color", Color("142430"))
 	footer.add_child(lbl)
 
@@ -1829,7 +1829,7 @@ func _dock_card(title_txt: String, icon_tex: Texture2D, bg_col: Color, on_press:
 		bl.text = "!"
 		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		bl.add_theme_font_override("font", GameFont)
-		bl.add_theme_font_size_override("font_size", 16)
+		bl.add_theme_font_size_override("font_size", 26)
 		bl.add_theme_color_override("font_color", Color("ffffff"))
 		badge.add_child(bl)
 		root_card.add_child(badge)
@@ -1866,7 +1866,7 @@ func _lime_buy_button(text: String, btn_size: Vector2) -> Button:
 	btn.custom_minimum_size = btn_size
 	btn.size = btn_size
 	btn.add_theme_font_override("font", GameFont)
-	btn.add_theme_font_size_override("font_size", 17)
+	btn.add_theme_font_size_override("font_size", 22)
 	btn.add_theme_color_override("font_color", Color("ffffff"))
 	btn.add_theme_color_override("font_outline_color", Color("153309"))
 	btn.add_theme_constant_override("outline_size", 6)

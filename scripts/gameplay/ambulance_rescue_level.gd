@@ -792,14 +792,14 @@ func _create_rescue_hud() -> void:
 	add_time_button.size = Vector2(132, 48)
 	add_time_button.disabled = true
 	add_time_button.visible = false
-	add_time_button.add_theme_font_size_override("font_size", 20)
+	add_time_button.add_theme_font_size_override("font_size", 25)
 	add_time_button.pressed.connect(_on_time_boost_requested)
 	timer_layer.add_child(add_time_button)
 
 	timer_label = Label.new()
 	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	timer_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	timer_label.add_theme_font_size_override("font_size", 18)
+	timer_label.add_theme_font_size_override("font_size", 23)
 	timer_label.add_theme_color_override("font_color", Color("ffffff"))
 	timer_panel.add_child(timer_label)
 
@@ -847,7 +847,7 @@ func _create_rescue_hud() -> void:
 	var subtitle := Label.new()
 	subtitle.text = "Clear the jam faster to rescue all units."
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 16)
+	subtitle.add_theme_font_size_override("font_size", 26)
 	vbox.add_child(subtitle)
 
 	var retry_btn := Button.new()
@@ -921,7 +921,7 @@ func _create_powerup_btn(icon_tex: Texture2D, title: String, accent_color: Color
 	btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	btn.add_theme_constant_override("icon_max_width", 42)
 	btn.text = "%s\n..." % title
-	btn.add_theme_font_size_override("font_size", 14)
+	btn.add_theme_font_size_override("font_size", 22)
 	btn.add_theme_color_override("font_color", accent_color)
 	btn.add_theme_color_override("font_outline_color", Color("091710"))
 	btn.add_theme_constant_override("outline_size", 5)
