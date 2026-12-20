@@ -222,15 +222,14 @@ func _setup_admob() -> void:
 	if banner_plugin != null:
 		banner_plugin.connect("on_ad_loaded", _on_banner_loaded)
 		banner_plugin.connect("on_ad_failed_to_load", _on_banner_failed)
-		if not no_fill_this_launch and not ads_removed:
+		if not no_fill_this_launch and not is_ad_free():
 			bottom_banner_uid = _load_banner_at(1)
-			top_banner_uid = _load_banner_at(0)
 	if interstitial_plugin != null:
 		interstitial_plugin.connect("on_interstitial_ad_loaded", _on_interstitial_loaded)
 		interstitial_plugin.connect("on_interstitial_ad_failed_to_load", _on_interstitial_failed)
 		interstitial_plugin.connect("on_interstitial_ad_dismissed_full_screen_content", _on_interstitial_closed)
 		interstitial_plugin.connect("on_interstitial_ad_failed_to_show_full_screen_content", _on_interstitial_show_failed)
-		if not no_fill_this_launch and not ads_removed:
+		if not no_fill_this_launch and not is_ad_free():
 			_load_interstitial()
 	if rewarded_plugin != null:
 		rewarded_plugin.connect("on_rewarded_ad_loaded", _on_rewarded_loaded)
@@ -259,24 +258,17 @@ func show_menu_banners() -> void:
 	gameplay_banner_active = false
 	if gameplay_banner_timer != null:
 		gameplay_banner_timer.stop()
-	if no_fill_this_launch or ads_removed:
+	if no_fill_this_launch or is_ad_free():
 		hide_banner()
 		return
-	# Keep top bar (Settings & Coin count) unobstructed on menus; show bottom banner only
+	# Strictly ONE single Bottom Banner on non-gameplay screens
 	top_banner_desired = false
 	bottom_banner_desired = true
 	_sync_banners()
 
+# Active gameplay: Ads during gameplay are strictly disabled per AdMob Policy Standard
 func show_gameplay_banner() -> void:
-	if no_fill_this_launch or ads_removed:
-		hide_banner()
-		return
-	gameplay_banner_active = true
-	top_banner_desired = true
-	bottom_banner_desired = false
-	_sync_banners()
-	_ensure_gameplay_banner_timer()
-	gameplay_banner_timer.start()
+	hide_banner()
 
 func show_banner() -> void:
 	show_menu_banners()
@@ -307,34 +299,43 @@ func _on_gameplay_banner_timer_timeout() -> void:
 	bottom_banner_desired = false
 	_sync_banners()
 
+var _banner_retry_attempt: int = 0
+var _interstitial_retry_attempt: int = 0
+var _rewarded_retry_attempt: int = 0
+
 func _sync_banners() -> void:
 	if banner_plugin == null:
 		return
 	if bottom_banner_uid >= 0:
-		if bottom_banner_desired and bottom_banner_loaded and not no_fill_this_launch and not ads_removed:
+		if bottom_banner_desired and bottom_banner_loaded and not no_fill_this_launch and not is_ad_free():
 			banner_plugin.call("show", bottom_banner_uid)
 		else:
 			banner_plugin.call("hide", bottom_banner_uid)
 	if top_banner_uid >= 0:
-		if top_banner_desired and top_banner_loaded and not no_fill_this_launch and not ads_removed:
-			banner_plugin.call("show", top_banner_uid)
-		else:
-			banner_plugin.call("hide", top_banner_uid)
+		banner_plugin.call("hide", top_banner_uid)
 
 func _on_banner_loaded(uid: int) -> void:
 	if uid == bottom_banner_uid:
+		_banner_retry_attempt = 0
 		bottom_banner_loaded = true
-		_sync_banners()
-	elif uid == top_banner_uid:
-		top_banner_loaded = true
 		_sync_banners()
 
 func _on_banner_failed(uid: int, _error: Dictionary) -> void:
-	if uid == bottom_banner_uid or uid == top_banner_uid:
-		_mark_no_fill("banner failed to load")
+	if uid == bottom_banner_uid:
+		bottom_banner_loaded = false
+		if banner_plugin != null and bottom_banner_uid >= 0:
+			banner_plugin.call("destroy", bottom_banner_uid)
+			bottom_banner_uid = -1
+		if _banner_retry_attempt < 6 and not is_ad_free():
+			var delay := minf(64.0, 2.0 * pow(2.0, float(_banner_retry_attempt))) + randf_range(0.0, 0.75)
+			_banner_retry_attempt += 1
+			get_tree().create_timer(delay).timeout.connect(func():
+				if banner_plugin != null and bottom_banner_uid < 0 and not is_ad_free():
+					bottom_banner_uid = _load_banner_at(1)
+			)
 
 func _load_interstitial() -> void:
-	if interstitial_plugin == null or no_fill_this_launch or interstitial_unit_id.is_empty():
+	if interstitial_plugin == null or no_fill_this_launch or is_ad_free() or interstitial_unit_id.is_empty():
 		return
 	interstitial_ready = false
 	interstitial_uid = int(interstitial_plugin.call("create"))
@@ -342,12 +343,16 @@ func _load_interstitial() -> void:
 
 func _on_interstitial_loaded(uid: int) -> void:
 	if uid == interstitial_uid:
+		_interstitial_retry_attempt = 0
 		interstitial_ready = true
 
 func _on_interstitial_failed(uid: int, _error: Dictionary) -> void:
 	if uid == interstitial_uid:
 		interstitial_ready = false
-		_mark_no_fill("interstitial failed to load")
+		if _interstitial_retry_attempt < 6 and not is_ad_free():
+			var delay := minf(64.0, 2.0 * pow(2.0, float(_interstitial_retry_attempt))) + randf_range(0.0, 0.75)
+			_interstitial_retry_attempt += 1
+			get_tree().create_timer(delay).timeout.connect(_load_interstitial)
 
 func _on_interstitial_closed(uid: int) -> void:
 	if uid == interstitial_uid:
@@ -367,12 +372,18 @@ func _load_rewarded() -> void:
 
 func _on_rewarded_loaded(uid: int) -> void:
 	if uid == rewarded_uid:
+		_rewarded_retry_attempt = 0
 		rewarded_ready = true
 		rewarded_ready_changed.emit(true)
 
 func _on_rewarded_failed(uid: int, _error: Dictionary) -> void:
 	if uid == rewarded_uid:
-		_mark_no_fill("rewarded ad failed to load")
+		rewarded_ready = false
+		rewarded_ready_changed.emit(false)
+		if _rewarded_retry_attempt < 6:
+			var delay := minf(64.0, 2.0 * pow(2.0, float(_rewarded_retry_attempt))) + randf_range(0.0, 0.75)
+			_rewarded_retry_attempt += 1
+			get_tree().create_timer(delay).timeout.connect(_load_rewarded)
 
 func show_rewarded() -> bool:
 	if no_fill_this_launch:

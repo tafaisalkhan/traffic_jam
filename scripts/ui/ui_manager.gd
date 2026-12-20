@@ -1119,8 +1119,10 @@ func show_daily_reward() -> void:
 
 	var claim_amt := 20 * (1 + ((daily_reward_day - 1) % 7))
 	var claim_text := "CLAIM +%d" % claim_amt if daily_reward_can_claim else "CLAIMED TODAY ✓"
-	var claim_btn := _tex_button(claim_text, Vector2(146, 756), Vector2(340, 92), BtnPlayTex if daily_reward_can_claim else BtnMenuTex)
-	claim_btn.add_theme_font_size_override("font_size", 30)
+	var mm := get_tree().root.get_node_or_null("MonetizationManager")
+	var ad_ready := daily_reward_can_claim and mm != null and bool(mm.get("rewarded_ready"))
+	var claim_btn := _tex_button(claim_text, Vector2(44 if ad_ready else 146, 756), Vector2(260 if ad_ready else 340, 92), BtnPlayTex if daily_reward_can_claim else BtnMenuTex)
+	claim_btn.add_theme_font_size_override("font_size", 28 if ad_ready else 30)
 	claim_btn.disabled = not daily_reward_can_claim
 	_wire_button_juice(claim_btn)
 	claim_btn.pressed.connect(func():
@@ -1128,6 +1130,23 @@ func show_daily_reward() -> void:
 		close_daily_reward()
 	)
 	card.add_child(claim_btn)
+
+	if ad_ready:
+		var ad_btn := _tex_button("AD · 2× (+%d)" % (claim_amt * 2), Vector2(320, 756), Vector2(260, 92), BtnPlayTex)
+		ad_btn.add_theme_font_size_override("font_size", 26)
+		_wire_button_juice(ad_btn)
+		ad_btn.pressed.connect(func():
+			if mm.has_method("show_rewarded") and mm.show_rewarded():
+				mm.rewarded_ad_closed.connect(func(earned: bool):
+					if earned:
+						daily_reward_claim_requested.emit()
+						var lm := get_tree().root.get_node_or_null("LevelManager")
+						if lm != null and lm.has_method("add_coins"):
+							lm.add_coins(claim_amt)
+						close_daily_reward()
+				, CONNECT_ONE_SHOT)
+		)
+		card.add_child(ad_btn)
 	_open_popup_animated(daily_reward_overlay, card)
 
 func close_daily_reward() -> void:
