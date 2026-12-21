@@ -204,12 +204,17 @@ func _is_test_ad_id(ad_id: String) -> bool:
 func _setup_admob() -> void:
 	if OS.get_name() != "Android":
 		return
-	if banner_unit_id.is_empty() or interstitial_unit_id.is_empty() or rewarded_unit_id.is_empty():
-		_mark_no_fill("missing production AdMob IDs in admob_secrets.json")
-		return
-	if _is_test_ad_id(banner_unit_id) or _is_test_ad_id(interstitial_unit_id) or _is_test_ad_id(rewarded_unit_id):
-		_mark_no_fill("test AdMob IDs detected — blocking ads")
-		return
+	if OS.is_debug_build():
+		banner_unit_id = "ca-app-pub-3940256099942544/6300978111"
+		interstitial_unit_id = "ca-app-pub-3940256099942544/1033173712"
+		rewarded_unit_id = "ca-app-pub-3940256099942544/5224354917"
+	else:
+		if banner_unit_id.is_empty() or interstitial_unit_id.is_empty() or rewarded_unit_id.is_empty():
+			_mark_no_fill("missing production AdMob IDs in admob_secrets.json")
+			return
+		if _is_test_ad_id(banner_unit_id) or _is_test_ad_id(interstitial_unit_id) or _is_test_ad_id(rewarded_unit_id):
+			_mark_no_fill("test AdMob IDs detected — blocking ads")
+			return
 	if not Engine.has_singleton("PoingGodotAdMob"):
 		_mark_no_fill("PoingGodotAdMob singleton unavailable")
 		return
